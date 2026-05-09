@@ -122,7 +122,7 @@ function parseWeekNumber(weekString: string): number {
     console.warn(`Invalid week format: ${weekString}`);
     return 0;
   }
-  return parseInt(match[1]);
+  return parseInt(match[1], 10);
 }
 
 // Helper function to format week string consistently
@@ -139,7 +139,7 @@ function getStringValue(value: string | string[] | undefined): string {
 // Calculate NPS Score
 function calculateNPSScore(data: EngagementData[]): number {
   const scores = data
-    .map(entry => parseInt(getStringValue(entry['How likely are you to recommend the PLDG to others?']) || '0'))
+    .map(entry => parseInt(getStringValue(entry['How likely are you to recommend the PLDG to others?']) || '0', 10))
     .filter(score => score > 0);
 
   if (scores.length === 0) return 0;
@@ -178,12 +178,12 @@ function calculateWeeklyChange(data: EngagementData[]): number {
   const previousWeek = weeks[weekNumbers[weekNumbers.length - 2]];
 
   const currentTotal = currentWeek.reduce((sum, entry) => {
-    const value = parseInt(entry['How many issues, PRs, or projects this week?'] || '0');
+    const value = parseInt(entry['How many issues, PRs, or projects this week?'] || '0', 10);
     return sum + (isNaN(value) ? 0 : value);
   }, 0);
 
   const previousTotal = previousWeek.reduce((sum, entry) => {
-    const value = parseInt(entry['How many issues, PRs, or projects this week?'] || '0');
+    const value = parseInt(entry['How many issues, PRs, or projects this week?'] || '0', 10);
     return sum + (isNaN(value) ? 0 : value);
   }, 0);
 
@@ -209,7 +209,7 @@ function calculateTopPerformers(data: EngagementData[]) {
       name,
       totalIssues: _.sumBy(entries, e => {
         const value = e['How many issues, PRs, or projects this week?'];
-        return value === '4+' ? 4 : parseInt(value || '0');
+        return value === '4+' ? 4 : parseInt(value || '0', 10);
       }),
       avgEngagement: _.meanBy(entries, e => {
         const participation = e['Engagement Participation ']?.trim() || '';
@@ -230,7 +230,7 @@ function calculateTechPartnerMetrics(data: EngagementData[]) {
       partner,
       totalIssues: _.sumBy(items, item => {
         const value = item['How many issues, PRs, or projects this week?'];
-        return value === '4+' ? 4 : parseInt(value || '0');
+        return value === '4+' ? 4 : parseInt(value || '0', 10);
       }),
       activeContributors: new Set(items.map(item => item.Name)).size,
       avgIssuesPerContributor: 0,
@@ -315,7 +315,7 @@ function calculateTechPartnerPerformance(data: EngagementData[] | WeeklyEngageme
     // Update metrics
     const issueCount = entry['How many issues, PRs, or projects this week?'] === '4+'
       ? 4
-      : parseInt(entry['How many issues, PRs, or projects this week?'] || '0');
+      : parseInt(entry['How many issues, PRs, or projects this week?'] || '0', 10);
 
     contributor.issuesCompleted += issueCount;
 
@@ -465,7 +465,7 @@ function processRawIssueMetrics(entries: EngagementData[]): IssueMetrics[] {
   return Object.entries(weeklyMetrics).map(([week, weekEntries]) => {
     const totalIssues = weekEntries.reduce((sum, entry) => {
       const value = entry['How many issues, PRs, or projects this week?'];
-      return sum + (value === '4+' ? 4 : parseInt(value || '0'));
+      return sum + (value === '4+' ? 4 : parseInt(value || '0', 10));
     }, 0);
 
     const hasGitHubLink = weekEntries.some(entry => entry['Issue Link 1']);
@@ -552,7 +552,7 @@ function processCSVData(csvData: any[]): TechPartnerPerformance[] {
       // Process issues
       const issueCount = row['How many issues, PRs, or projects this week?'] === '4+'
         ? 4
-        : parseInt(row['How many issues, PRs, or projects this week?'] || '0');
+        : parseInt(row['How many issues, PRs, or projects this week?'] || '0', 10);
       weekData.issueCount += issueCount;
 
       // Add specific issues
@@ -622,7 +622,7 @@ function processCSVData(csvData: any[]): TechPartnerPerformance[] {
 function calculateTotalContributions(csvData: any[]): number {
   return csvData.reduce((sum, row) => {
     const count = row['How many issues, PRs, or projects this week?'];
-    return sum + (count === '4+' ? 4 : parseInt(count || '0'));
+    return sum + (count === '4+' ? 4 : parseInt(count || '0', 10));
   }, 0);
 }
 
@@ -735,7 +735,7 @@ function calculateTechnicalProgress(csvData: any[], githubData?: GitHubData | nu
     .map(([week, entries]) => ({
       week: formatWeekString(week),
       'Total Issues': entries.reduce((sum, entry) =>
-        sum + parseInt(entry['How many issues, PRs, or projects this week?'] || '0'), 0
+        sum + parseInt(entry['How many issues, PRs, or projects this week?'] || '0', 10), 0
       ),
       'In Progress': githubData?.statusGroups?.inProgress || 0,
       'Done': githubData?.statusGroups?.done || 0
@@ -841,7 +841,7 @@ function processContributorData(csvData: Array<{
 
     // Update metrics
     const issueCount = row['How many issues, PRs, or projects this week?'];
-    contributor.issuesCompleted += issueCount === '4+' ? 4 : parseInt(issueCount || '0');
+    contributor.issuesCompleted += issueCount === '4+' ? 4 : parseInt(issueCount || '0', 10);
     
     const engagement = row['Engagement Participation ']?.includes('3 -') ? 3 :
                       row['Engagement Participation ']?.includes('2 -') ? 2 :
